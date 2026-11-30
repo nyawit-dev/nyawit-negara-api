@@ -14,6 +14,7 @@
         {topics[key].num}
       </a>
     {/each}
+    <a href={`${base}/refs/`} class="refs-link" aria-label="Referensi">{pick(ui.refs, $lang)}</a>
   </nav>
   <div class="lang">
     <button type="button" class:active={$lang === 'id'} onclick={() => lang.set('id')}>ID</button>
