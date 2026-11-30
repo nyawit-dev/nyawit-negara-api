@@ -26,7 +26,6 @@
 
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(C.bg);
-        renderer.outputColorSpace = THREE.SRGBColorSpace;
         scene.fog = new THREE.Fog(C.bg, 12, 28);
 
         const camera = new THREE.PerspectiveCamera(46, host.clientWidth / host.clientHeight, 0.1, 100);
@@ -38,6 +37,7 @@
         renderer.setSize(host.clientWidth, host.clientHeight);
         renderer.toneMapping = THREE.NoToneMapping;
         host.appendChild(renderer.domElement);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
 
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
