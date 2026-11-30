@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+
+html {
+  background: #f4f1ea;
+  color: #1b1b1b;
+  font-family: 'Stack Sans Text', system-ui, sans-serif;
+  scroll-behavior: smooth;
+}
+
+body { margin: 0; min-height: 100svh; }
+
+h1, h2, h3 { font-family: 'Stack Sans Headline', 'Stack Sans Text', sans-serif; font-weight: 300; }
+
+a { color: inherit; }
+
+button, a { -webkit-tap-highlight-color: transparent; }
+
+button:focus-visible, a:focus-visible { outline: 2px solid #b11226; outline-offset: 3px; }
+
+::selection { background: #b11226; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
