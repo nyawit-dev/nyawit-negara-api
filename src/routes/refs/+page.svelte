@@ -1,16 +1,16 @@
 <script>
-  import { base } from '$app/paths';
+  import { asset } from '$app/paths';
   import { lang, pick, ui } from '$lib/i18n.js';
   let langValue = $derived($lang);
   const refs = [
-    { name:'poly1', src:'/static/assets/poly1.webp', alt:'Poly Pizza – camera model', title:'Poly Pizza – Camera Model', source:'https://poly.pizza/', license:'CC BY 4.0' },
-    { name:'poly2', src:'/static/assets/poly2.webp', alt:'Poly Pizza – robot terminal', title:'Poly Pizza – Robot Terminal Model', source:'https://poly.pizza/', license:'CC BY 4.0' },
-    { name:'poly3', src:'/static/assets/poly3.webp', alt:'Poly Pizza – terminal UI', title:'Poly Pizza – Terminal UI', source:'https://poly.pizza/', license:'CC BY 4.0' },
-    { name:'sketch1', src:'/static/assets/sketch1.webp', alt:'Sketchfab CCTV camera', title:'Sketchfab CCTV Camera', source:'https://sketchfab.com/3d-models/22ca80ef73034cb69597ef247816bbb3', license:'CC BY-NC 4.0 (publisher)' },
-    { name:'sketch2', src:'/static/assets/sketch2.webp', alt:'Sketchfab laptop model', title:'Sketchfab Low‑Poly Laptop', source:'https://sketchfab.com/3d-models/e69d5eb37ffb4f188e4d3c84a5d79cdc', license:'CC BY-NC 4.0 (publisher)' },
-    { name:'commons1', src:'/static/assets/commons1.webp', alt:'Wikimedia PDC server room', title:'Wikimedia PDC Server Room', source:'https://commons.wikimedia.org/wiki/File:PDC_server_room.jpg', license:'Public domain' },
-    { name:'commons2', src:'/static/assets/commons2.webp', alt:'Wikimedia video surveillance installation', title:'Wikimedia Video Surveillance Installation', source:'https://commons.wikimedia.org/wiki/File:Video_Surveillance_Installation.jpg', license:'Public domain' },
-    { name:'designmd', src:'/static/assets/designmd.webp', alt:'DesignMD glitch UI', title:'DesignMD – Glitch UI Dystopian Terminal', source:'https://designmd.app/library/glitch-ui-dystopian-terminal', license:'Content creator (check licence)' }
+    { name:'poly1', src:'static/assets/poly1.webp', alt:'Poly Pizza – camera model', title:'Poly Pizza – Camera Model', source:'https://poly.pizza/', license:'CC BY 4.0' },
+    { name:'poly2', src:'static/assets/poly2.webp', alt:'Poly Pizza – robot terminal', title:'Poly Pizza – Robot Terminal Model', source:'https://poly.pizza/', license:'CC BY 4.0' },
+    { name:'poly3', src:'static/assets/poly3.webp', alt:'Poly Pizza – terminal UI', title:'Poly Pizza – Terminal UI', source:'https://poly.pizza/', license:'CC BY 4.0' },
+    { name:'sketch1', src:'static/assets/sketch1.webp', alt:'Sketchfab CCTV camera', title:'Sketchfab CCTV Camera', source:'https://sketchfab.com/3d-models/22ca80ef73034cb69597ef247816bbb3', license:'CC BY-NC 4.0 (publisher)' },
+    { name:'sketch2', src:'static/assets/sketch2.webp', alt:'Sketchfab laptop model', title:'Sketchfab Low‑Poly Laptop', source:'https://sketchfab.com/3d-models/e69d5eb37ffb4f188e4d3c84a5d79cdc', license:'CC BY-NC 4.0 (publisher)' },
+    { name:'commons1', src:'static/assets/commons1.webp', alt:'Wikimedia PDC server room', title:'Wikimedia PDC Server Room', source:'https://commons.wikimedia.org/wiki/File:PDC_server_room.jpg', license:'Public domain' },
+    { name:'commons2', src:'static/assets/commons2.webp', alt:'Wikimedia video surveillance installation', title:'Wikimedia Video Surveillance Installation', source:'https://commons.wikimedia.org/wiki/File:Video_Surveillance_Installation.jpg', license:'Public domain' },
+    { name:'designmd', src:'static/assets/designmd.webp', alt:'DesignMD glitch UI', title:'DesignMD – Glitch UI Dystopian Terminal', source:'https://designmd.app/library/glitch-ui-dystopian-terminal', license:'Content creator (check licence)' }
   ];
 </script>
 
@@ -29,7 +29,7 @@
   <section class="refs-grid">
     {#each refs as ref}
       <figure class="ref-card">
-        <img src="{base}{ref.src}" alt="{ref.alt}" loading="lazy" />
+        <img src="{ref.src}" alt="{ref.alt}" loading="lazy" />
         <figcaption>
           <span class="ref-title">{ref.title}</span>
           <span class="ref-src">{ref.source}</span>
