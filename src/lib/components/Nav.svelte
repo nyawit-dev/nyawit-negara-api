@@ -7,7 +7,7 @@
 </script>
 
 <header class="topbar">
-  <a class="wordmark" href={`${base}/`}>NEGARA API</a>
+  <a class="wordmark" href={`${base}/`}>[ NEGARA_API ]</a>
   <nav aria-label="Navigasi">
     {#each topicOrder as key}
       <a href={`${base}/${key}/${topics[key].steps[0].slug}/`} aria-current={current === topics[key].num ? 'page' : undefined}>
@@ -16,21 +16,19 @@
     {/each}
   </nav>
   <div class="lang">
-    <span>{pick(ui.language, $lang)}</span>
     <button type="button" class:active={$lang === 'id'} onclick={() => lang.set('id')}>ID</button>
     <button type="button" class:active={$lang === 'en'} onclick={() => lang.set('en')}>EN</button>
   </div>
 </header>
 
 <style>
-  .topbar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid #1b1b1b; }
-  .wordmark { font-family: 'Stack Sans Headline', sans-serif; font-size: 22px; font-weight: 300; color: #1b1b1b; text-decoration: none; }
+  .topbar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding: 10px 12px; background: #07090b; border-bottom: 1px solid #ff2d3f; }
+  .wordmark { font-family: var(--mono); font-size: 14px; font-weight: 700; color: #ff2d3f; text-decoration: none; letter-spacing: .08em; }
   nav { display: flex; gap: 6px; }
-  nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: #1b1b1b; text-decoration: none; font-size: 14px; }
-  nav a[aria-current='page'] { background: #1b1b1b; color: #f4f1ea; }
-  .lang { display: flex; justify-content: flex-end; align-items: center; gap: 6px; font-size: 13px; }
-  .lang span { color: #6e6e6e; }
-  button { min-height: 36px; min-width: 42px; border: 1px solid #1b1b1b; background: #f4f1ea; color: #1b1b1b; cursor: pointer; font: inherit; font-size: 13px; }
-  button.active { background: #b11226; color: #fff; border-color: #b11226; }
-  @media (max-width: 700px) { .topbar { grid-template-columns: 1fr auto; } nav { grid-column: 1 / -1; justify-content: space-between; } .lang span { display: none; } }
+  nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: #7b858e; text-decoration: none; font-size: 12px; }
+  nav a[aria-current='page'] { background: #ff2d3f; color: #07090b; }
+  .lang { display: flex; justify-content: flex-end; gap: 6px; }
+  button { min-height: 36px; min-width: 42px; border: 1px solid #39ff88; background: transparent; color: #39ff88; cursor: pointer; font: inherit; font-size: 11px; }
+  button.active { background: #39ff88; color: #07090b; }
+  @media (max-width: 700px) { .topbar { grid-template-columns: 1fr auto; } nav { grid-column: 1 / -1; justify-content: space-between; } }
 </style>

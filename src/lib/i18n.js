@@ -41,5 +41,13 @@ export const ui = {
   nextStep: { id: 'Berikutnya', en: 'Next' },
   conceptual: { id: 'KONSEP, BUKAN PANDUAN', en: 'CONCEPT, NOT A GUIDE' },
   chooseTopic: { id: 'Pilih topik simulasi', en: 'Choose a simulation topic' },
-  start: { id: 'Mulai dari bagian pertama', en: 'Start at the first part' }
+  start: { id: 'Mulai dari bagian pertama', en: 'Start at the first part' },
+  warning: { id: 'PERINGATAN: SIMULASI FIKTIF', en: 'WARNING: FICTIONAL SIMULATION' },
+  noOperational: { id: 'BUKAN PANDUAN OPERASIONAL', en: 'NOT AN OPERATIONAL GUIDE' },
+  system: { id: 'SISTEM', en: 'SYSTEM' },
+  terminal: { id: 'TERMINAL', en: 'TERMINAL' },
+  threat: { id: 'TINGKAT ANCAMAN', en: 'THREAT LEVEL' },
+  trace: { id: 'jejak simulasi', en: 'simulation trace' },
+  signal: { id: 'SINYAL', en: 'SIGNAL' },
+  online: { id: 'AKTIF', en: 'ACTIVE' }
 };

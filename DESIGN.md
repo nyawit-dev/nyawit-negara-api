@@ -21,3 +21,7 @@ Tampilan diperkuat dengan panel berkas, ID kasus, cap klasifikasi, jam UTC, gari
 ## Struktur baru
 
 Alur dipecah per topik dan per bagian. Setiap topik punya lima halaman: menandai target, alat dan cara kerja, animasi, dampak, dan cara mengatasinya. Topik: penyadapan, pengalihan isu, penggiringan opini, gerakan buzzer, dan shadow ban. Semua penjelasan alat bersifat konseptual dan bukan panduan operasional.
+
+## Redesign v0.3.0
+
+Arah visual diganti menjadi web warning dan terminal hacker: hitam, merah alert, hijau terminal, amber peringatan, font monospace, grid keras, scanline CRT, panel berkas, dan logo blok. Tidak ada lagi board kertas merah. 3D dibuat ulang dengan model prosedural yang lebih jelas: tower, perangkat, beam berpartikel, grid lantai, crosshair, ripple dampak, dan perisai heksagonal.

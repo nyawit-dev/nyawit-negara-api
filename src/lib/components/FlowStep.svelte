@@ -11,12 +11,24 @@
   const keyByNum = { '01': 'penyadapan', '02': 'pengalihan', '03': 'opini', '04': 'buzzer', '05': 'shadowban' };
   const key = keyByNum[topic.num];
   const href = (s) => `${base}/${key}/${s}/`;
+  const logs = $derived([
+    `root@negara-api:~$ ${pick(ui.trace, $lang)} --topic=${topic.num} --step=${step.num}`,
+    `> LOAD ${step.slug.toUpperCase()}`,
+    `> ${pick(ui.classification, $lang)}: ${pick(ui.simulated, $lang)}`,
+    `> ${pick(ui.noOperational, $lang)}`,
+    `> STATUS: ${pick(ui.online, $lang)}`
+  ]);
 </script>
 
 <svelte:head>
   <title>{pick(step.title, $lang)} | {pick(topic.title, $lang)} | Negara Api</title>
   <meta name="description" content={pick(step.narrative, $lang)} />
 </svelte:head>
+
+<div class="warning-bar">
+  <span>&#9888; {pick(ui.warning, $lang)}</span>
+  <span>{pick(ui.noOperational, $lang)}</span>
+</div>
 
 <Nav current={topic.num} />
 
@@ -28,13 +40,21 @@
     </div>
     <h1>{pick(step.title, $lang)}</h1>
     <p>{pick(topic.subtitle, $lang)}</p>
+    <div class="threat"><span>{pick(ui.threat, $lang)}</span><b>SIMULATED / {String(60 + Number(step.num) * 7)}%</b></div>
+  </section>
+
+  <section class="tile terminal">
+    <p class="term-head">{pick(ui.terminal, $lang)}</p>
+    {#each logs as line}
+      <p>&gt; {line.replace('root@negara-api:~$ ', '')}</p>
+    {/each}
+    <p class="cursor">_</p>
   </section>
 
   <section class="tile narrative">
-    <p class="fiction">{pick(ui.fiction, $lang)}</p>
     <h2>{pick(ui.why, $lang)}</h2>
     <p class="lead">{pick(step.narrative, $lang)}</p>
-    <p class="concept">{pick(ui.conceptual, $lang)}</p>
+    <p class="concept">// {pick(ui.conceptual, $lang)}</p>
   </section>
 
   <section class="tile scene">
@@ -43,9 +63,9 @@
 
   <section class="tile tools">
     <h2>{pick(ui.tools, $lang)}</h2>
-    {#each step.tools as tool}
+    {#each step.tools as tool, i}
       <div class="tool">
-        <strong>{pick(tool.name, $lang)}</strong>
+        <strong>[{String(i+1).padStart(2,'0')}] {pick(tool.name, $lang)}</strong>
         <p><span>{pick(ui.how, $lang)}:</span> {pick(tool.how, $lang)}</p>
       </div>
     {/each}
@@ -62,43 +82,44 @@
   </section>
 
   <nav class="pager" aria-label="Simulasi">
-    {#if prev}
-      <a href={href(prev.slug)}>{pick(ui.previous, $lang)}</a>
-    {:else}
-      <span></span>
-    {/if}
-    {#if next}
-      <a href={href(next.slug)}>{pick(ui.nextStep, $lang)}</a>
-    {:else}
-      <a href={`${base}/`}>{pick(ui.back, $lang)}</a>
-    {/if}
+    {#if prev}<a href={href(prev.slug)}>&lt; {pick(ui.previous, $lang)}</a>{:else}<span></span>{/if}
+    {#if next}<a href={href(next.slug)}>{pick(ui.nextStep, $lang)} &gt;</a>{:else}<a href={`${base}/`}>{pick(ui.back, $lang)}</a>{/if}
   </nav>
 </main>
 
 <style>
+  .warning-bar { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; background: #ff2d3f; color: #07090b; font-size: 11px; font-weight: 700; letter-spacing: .1em; }
   .flow { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 8px; padding: 8px; }
-  .tile { background: #e9e5dc; border-radius: 6px; padding: 20px; min-height: 120px; }
-  .head { grid-column: 1 / -1; background: #1b1b1b; color: #f4f1ea; }
-  .meta { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; letter-spacing: .08em; color: #d9d3c7; }
-  h1 { margin: 18px 0 8px; font-size: clamp(52px, 9vw, 132px); font-weight: 300; line-height: .9; letter-spacing: -.04em; }
-  .head p { margin: 0; color: #d9d3c7; }
-  .narrative { grid-column: 1 / span 7; }
-  .scene { grid-column: 8 / span 5; padding: 0; min-height: 52svh; }
-  .fiction { margin: 0 0 16px; color: #b11226; font-size: 13px; letter-spacing: .06em; }
-  h2 { margin: 0 0 16px; font-size: 25px; font-weight: 400; }
-  .lead { font-size: clamp(18px, 1.5vw, 23px); line-height: 1.45; }
-  .concept { margin-top: 20px; font-size: 12px; color: #6e0c1b; letter-spacing: .06em; }
-  .tools { grid-column: 1 / span 7; }
-  .tool { padding: 14px 0; border-bottom: 1px solid rgba(27,27,27,.25); }
+  .tile { background: #0d1114; border: 1px solid #2a3036; border-radius: 0; padding: 20px; min-height: 120px; }
+  .head { grid-column: 1 / -1; border-left: 4px solid #ff2d3f; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; letter-spacing: .1em; color: #7b858e; }
+  h1 { margin: 20px 0 8px; font-size: clamp(52px, 9vw, 132px); font-weight: 300; line-height: .9; letter-spacing: -.04em; color: #e8eef2; }
+  .head p { margin: 0; color: #7b858e; }
+  .threat { margin-top: 20px; display: flex; gap: 14px; font-size: 11px; letter-spacing: .1em; }
+  .threat span { color: #ff2d3f; }
+  .threat b { color: #ffb000; }
+  .terminal { grid-column: 1 / span 5; background: #07090b; border-color: #39ff88; }
+  .term-head { margin: 0 0 12px; color: #39ff88; letter-spacing: .1em; font-size: 11px; }
+  .terminal p { margin: 4px 0; font-size: 12px; color: #8fe9b6; overflow-wrap: anywhere; }
+  .cursor { color: #ff2d3f !important; animation: blink 1s steps(2,end) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .narrative { grid-column: 6 / span 7; }
+  h2 { margin: 0 0 16px; font-size: 24px; font-weight: 400; color: #ff2d3f; }
+  .lead { font-size: clamp(17px, 1.4vw, 22px); line-height: 1.5; color: #e8eef2; }
+  .concept { margin-top: 20px; font-size: 11px; color: #ffb000; letter-spacing: .1em; }
+  .scene { grid-column: 1 / span 8; padding: 0; min-height: 56svh; }
+  .tools { grid-column: 9 / span 4; }
+  .tool { padding: 14px 0; border-bottom: 1px solid #2a3036; }
   .tool:last-child { border-bottom: 0; }
-  .tool strong { font-size: 18px; }
-  .tool p { margin: 6px 0 0; }
-  .tool p span { color: #b11226; }
-  .impact { grid-column: 8 / span 5; background: #b11226; color: #fff; }
-  .respond { grid-column: 8 / span 5; background: #1b1b1b; color: #f4f1ea; }
-  ul { margin: 0; padding-left: 20px; }
+  .tool strong { font-size: 14px; color: #ffb000; }
+  .tool p { margin: 8px 0 0; font-size: 12px; color: #b7c0c8; }
+  .tool p span { color: #ff2d3f; }
+  .impact { grid-column: 9 / span 4; border-left: 4px solid #ff2d3f; }
+  .respond { grid-column: 9 / span 4; border-left: 4px solid #39ff88; }
+  .respond h2 { color: #39ff88; }
+  ul { margin: 0; padding-left: 18px; font-size: 13px; }
   li { margin-bottom: 8px; }
   .pager { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; }
-  .pager a { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; background: #f4f1ea; color: #1b1b1b; text-decoration: none; }
-  @media (max-width: 900px) { .narrative,.scene,.tools,.impact,.respond { grid-column: 1 / -1; } }
+  .pager a { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; background: #ff2d3f; color: #07090b; text-decoration: none; font-weight: 700; font-size: 12px; }
+  @media (max-width: 1000px) { .terminal,.narrative,.scene,.tools,.impact,.respond { grid-column: 1 / -1; } }
 </style>

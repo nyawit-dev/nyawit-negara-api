@@ -5,8 +5,6 @@
   let { mode = 'peta', label = '' } = $props();
   let langValue = $derived($lang);
   let clock = $state('00:00:00 UTC');
-  let host;
-  let webglFailed = $state(false);
   let resetView = () => {};
 
   onMount(() => {
@@ -19,12 +17,17 @@
         const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
         if (disposed || !host) return;
 
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0xf4f1ea);
-        scene.fog = new THREE.Fog(0xf4f1ea, 14, 30);
+        const C = {
+          bg: 0x07090b, panel: 0x0d1114, red: 0xff2d3f, amber: 0xffb000,
+          green: 0x39ff88, line: 0x2a3036, grey: 0x7b858e, white: 0xe8eef2
+        };
 
-        const camera = new THREE.PerspectiveCamera(45, host.clientWidth / host.clientHeight, 0.1, 100);
-        const home = new THREE.Vector3(0, 3.4, 10);
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(C.bg);
+        scene.fog = new THREE.Fog(C.bg, 12, 28);
+
+        const camera = new THREE.PerspectiveCamera(42, host.clientWidth / host.clientHeight, 0.1, 100);
+        const home = new THREE.Vector3(0, 3.6, 11);
         camera.position.copy(home);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
@@ -38,208 +41,252 @@
         controls.enablePan = false;
         controls.minDistance = 5;
         controls.maxDistance = 18;
-        controls.target.set(0, 0.4, 0);
+        controls.target.set(0, 0.5, 0);
+        resetView = () => { camera.position.copy(home); controls.target.set(0,0.5,0); controls.update(); };
 
-        resetView = () => {
-          camera.position.copy(home);
-          controls.target.set(0, 0.4, 0);
-          controls.update();
-        };
+        scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+        const key = new THREE.DirectionalLight(0xffffff, 1.0);
+        key.position.set(5,8,6);
+        scene.add(key);
+        const rim = new THREE.PointLight(C.red, 2.6, 16);
+        rim.position.set(-4,3,-3);
+        scene.add(rim);
 
-        scene.add(new THREE.AmbientLight(0xffffff, 1.35));
-        const light = new THREE.DirectionalLight(0xffffff, 1.1);
-        light.position.set(4, 8, 6);
-        scene.add(light);
-
-        const rootGroup = new THREE.Group();
-        scene.add(rootGroup);
+        const root = new THREE.Group();
+        scene.add(root);
         const geoms = [];
         const mats = [];
-        const arcs = [];
-        const particles = [];
-        let wave = null;
+        const beams = [];
+        const pulses = [];
+        const rotators = [];
 
-        const paper = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 1, metalness: 0 });
-        const ink = new THREE.MeshStandardMaterial({ color: 0x1b1b1b, roughness: 1, metalness: 0 });
-        const red = new THREE.MeshStandardMaterial({ color: 0xb11226, roughness: 1, metalness: 0 });
-        const darkRed = new THREE.MeshStandardMaterial({ color: 0x6e0c1b, roughness: 1, metalness: 0 });
-        mats.push(paper, ink, red, darkRed);
+        const solid = (color, emissive = 0x000000, intensity = 0) => {
+          const m = new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: intensity, roughness: 0.62, metalness: 0.18 });
+          mats.push(m); return m;
+        };
+        const redMat = solid(C.red, C.red, 0.38);
+        const darkMat = solid(C.panel, 0x000000, 0);
+        const greyMat = solid(C.line, 0x000000, 0);
+        const greenMat = solid(C.green, C.green, 0.3);
+        const amberMat = solid(C.amber, C.amber, 0.28);
 
-        function mesh(geometry, material, x = 0, y = 0, z = 0) {
+        function addMesh(geometry, material, x=0, y=0, z=0, wire=true) {
           geoms.push(geometry);
           const m = new THREE.Mesh(geometry, material);
-          m.position.set(x, y, z);
-          rootGroup.add(m);
+          m.position.set(x,y,z);
+          root.add(m);
+          if (wire) {
+            const eg = new THREE.EdgesGeometry(geometry, 24);
+            geoms.push(eg);
+            const lm = new THREE.LineBasicMaterial({ color: C.red, transparent: true, opacity: 0.48 });
+            mats.push(lm);
+            const line = new THREE.LineSegments(eg, lm);
+            line.position.copy(m.position);
+            root.add(line);
+          }
           return m;
         }
 
-        function addArc(a, b, material = red, lift = 1.2) {
+        function addRing(radius, color = C.red, x=0, y=0, z=0, vertical=false) {
+          const g = new THREE.TorusGeometry(radius, 0.018, 8, 96);
+          geoms.push(g);
+          const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 });
+          mats.push(m);
+          const ring = new THREE.Mesh(g, m);
+          ring.position.set(x,y,z);
+          if (!vertical) ring.rotation.x = Math.PI / 2;
+          root.add(ring);
+          rotators.push({ obj: ring, speed: 0.12 + radius * 0.04, axis: vertical ? 'x' : 'y' });
+          return ring;
+        }
+
+        function addBeam(a, b, color = C.red, lift = 1.1, packets = 2) {
           const mid = a.clone().add(b).multiplyScalar(0.5);
           mid.y += lift;
           const curve = new THREE.QuadraticBezierCurve3(a.clone(), mid, b.clone());
-          const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(48));
-          geoms.push(geo);
-          const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xb11226 }));
-          rootGroup.add(line);
-          const pGeo = new THREE.SphereGeometry(0.055, 10, 10);
-          geoms.push(pGeo);
-          const pMat = new THREE.MeshBasicMaterial({ color: 0xb11226 });
-          mats.push(pMat);
-          const p = new THREE.Mesh(pGeo, pMat);
-          rootGroup.add(p);
-          arcs.push({ curve, p, phase: Math.random(), speed: 0.16 + Math.random() * 0.12 });
+          const g = new THREE.BufferGeometry().setFromPoints(curve.getPoints(60));
+          geoms.push(g);
+          const lm = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.65 });
+          mats.push(lm);
+          root.add(new THREE.Line(g, lm));
+          const list = [];
+          for (let i=0;i<packets;i++) {
+            const pg = new THREE.BoxGeometry(0.09,0.09,0.18);
+            geoms.push(pg);
+            const pm = new THREE.MeshBasicMaterial({ color });
+            mats.push(pm);
+            const p = new THREE.Mesh(pg, pm);
+            root.add(p);
+            list.push({ mesh: p, phase: i / packets });
+          }
+          beams.push({ curve, list, speed: 0.12 + Math.random()*0.08 });
         }
 
+        function addTower(x=0, z=0, scale=1) {
+          addMesh(new THREE.CylinderGeometry(0.22*scale,0.46*scale,1.8*scale,8), darkMat, x,0.9*scale,z);
+          addMesh(new THREE.CylinderGeometry(0.12*scale,0.24*scale,0.7*scale,8), redMat, x,2.05*scale,z);
+          const l = addMesh(new THREE.SphereGeometry(0.13*scale,16,16), greenMat, x,2.5*scale,z, false);
+          pulses.push(l);
+          return l;
+        }
+
+        function addDevice(x, z, kind, color = redMat) {
+          if (kind === 'phone') {
+            addMesh(new THREE.BoxGeometry(0.42,0.78,0.16), color, x,0.45,z);
+            addMesh(new THREE.BoxGeometry(0.32,0.56,0.02), greyMat, x,0.46,z+0.09, false);
+          } else if (kind === 'laptop') {
+            addMesh(new THREE.BoxGeometry(0.9,0.5,0.08), color, x,0.65,z);
+            addMesh(new THREE.BoxGeometry(1.05,0.06,0.55), greyMat, x,0.35,z);
+          } else if (kind === 'router') {
+            addMesh(new THREE.BoxGeometry(0.9,0.28,0.5), color, x,0.25,z);
+            addMesh(new THREE.CylinderGeometry(0.025,0.025,0.7,6), greyMat, x-0.3,0.65,z, false).rotation.z = 0.18;
+            addMesh(new THREE.CylinderGeometry(0.025,0.025,0.7,6), greyMat, x+0.3,0.65,z, false).rotation.z = -0.18;
+          } else if (kind === 'camera') {
+            addMesh(new THREE.BoxGeometry(0.5,0.38,0.3), color, x,0.4,z);
+            addMesh(new THREE.CylinderGeometry(0.14,0.18,0.32,12), greyMat, x,0.42,z+0.24, false).rotation.x = Math.PI/2;
+          } else if (kind === 'car') {
+            addMesh(new THREE.BoxGeometry(1.1,0.35,0.5), color, x,0.28,z);
+            addMesh(new THREE.BoxGeometry(0.55,0.3,0.44), greyMat, x-0.1,0.58,z, false);
+          } else if (kind === 'watch') {
+            addMesh(new THREE.TorusGeometry(0.28,0.07,10,24), color, x,0.5,z);
+            addMesh(new THREE.BoxGeometry(0.28,0.18,0.12), greyMat, x,0.5,z, false);
+          } else {
+            addMesh(new THREE.BoxGeometry(1.15,0.64,0.1), color, x,0.6,z);
+            addMesh(new THREE.BoxGeometry(0.14,0.36,0.14), greyMat, x,0.2,z, false);
+          }
+        }
+
+        // floor grid
+        const grid = new THREE.GridHelper(18, 18, C.line, 0x15191d);
+        grid.position.y = -0.02;
+        root.add(grid);
+        grid.material.transparent = true;
+        grid.material.opacity = 0.5;
+
+        // procedural dust
+        const dustGeo = new THREE.BufferGeometry();
+        const dustPos = [];
+        for (let i=0;i<220;i++) dustPos.push((Math.random()-0.5)*16, Math.random()*5, (Math.random()-0.5)*12);
+        dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dustPos,3));
+        geoms.push(dustGeo);
+        const dustMat = new THREE.PointsMaterial({ color: C.grey, size: 0.025, transparent: true, opacity: 0.55 });
+        mats.push(dustMat);
+        const dust = new THREE.Points(dustGeo, dustMat);
+        root.add(dust);
+
         if (mode === 'target') {
-          for (let i=0;i<4;i++) mesh(new THREE.TorusGeometry(0.8+i*0.65,0.025,8,64), i%2?red:ink, 0,0.5,0).rotation.x = Math.PI/2;
-          mesh(new THREE.BoxGeometry(0.6,0.9,0.3), ink, 0,0.5,0);
-          addArc(new THREE.Vector3(-3.5,0.1,-2.5), new THREE.Vector3(0,0.9,0), red, 0.7);
-          addArc(new THREE.Vector3(3.5,0.1,-2.5), new THREE.Vector3(0,0.9,0), red, 0.7);
+          addTower(0,0,0.9);
+          addMesh(new THREE.BoxGeometry(0.6,0.9,0.35), redMat, 0,0.55,0);
+          [0.9,1.5,2.1,2.8].forEach((r,i)=>addRing(r, i%2?C.amber:C.red, 0,0.06,0));
+          addRing(1.1, C.red, 0,0.7,0, true);
+          addBeam(new THREE.Vector3(-4,0.1,-2.8), new THREE.Vector3(0,0.9,0), C.red, 0.7, 2);
+          addBeam(new THREE.Vector3(4,0.1,-2.8), new THREE.Vector3(0,0.9,0), C.amber, 0.7, 2);
+          addBeam(new THREE.Vector3(0,0.1,3.6), new THREE.Vector3(0,0.9,0), C.green, 0.5, 1);
         } else if (mode === 'tools') {
-          const boxes = [[-2.2,0], [0,0], [2.2,0]];
-          boxes.forEach(([x,z],i)=>{ mesh(new THREE.BoxGeometry(1.1,0.8,0.8), i===1?red:ink, x,0.45,z); if(i<2) addArc(new THREE.Vector3(x+0.55,0.45,0), new THREE.Vector3(boxes[i+1][0]-0.55,0.45,0), red,0.5); });
-          mesh(new THREE.CylinderGeometry(0.12,0.25,1.3,8), darkRed, 0,1.5,0);
-        } else if (mode === 'tap' || mode === 'animasi') {
-          for (let i=0;i<6;i++) {
-            const a=(i/6)*Math.PI*2;
-            const x=Math.cos(a)*3, z=Math.sin(a)*2.2;
-            mesh(new THREE.BoxGeometry(0.45,0.65,0.25), i%2?red:ink, x,0.35,z);
-            addArc(new THREE.Vector3(x,0.5,z), new THREE.Vector3(0,1.5,0), red,0.9);
-          }
-          mesh(new THREE.CylinderGeometry(0.28,0.48,1.5,8), ink, 0,0.65,0);
-          mesh(new THREE.SphereGeometry(0.2,16,16), red, 0,1.5,0);
-        } else if (mode === 'impact') {
-          for (let i=0;i<5;i++) mesh(new THREE.TorusGeometry(0.6+i*0.55,0.03,8,64), i%2?red:ink, 0,0.25,0).rotation.x = Math.PI/2;
-          for (let i=0;i<5;i++) mesh(new THREE.BoxGeometry(0.5,0.5,0.5), red, -2+i,0.4,-2);
-        } else if (mode === 'shield') {
-          mesh(new THREE.CylinderGeometry(1.7,1.7,0.18,6), ink, 0,0.6,0);
-          mesh(new THREE.CylinderGeometry(1.3,1.3,0.2,6), red, 0,0.62,0.02);
-          mesh(new THREE.TorusGeometry(2.1,0.025,8,64), red, 0,0.1,0).rotation.x = Math.PI/2;
-        } else if (mode === 'arsip') {
-          for (let i=0;i<6;i++) {
-            const x = -3 + (i % 3) * 3;
-            const z = -1.6 + Math.floor(i / 3) * 3;
-            mesh(new THREE.BoxGeometry(1.7,2.2,0.12), i%2 ? ink : paper, x,0.7,z);
-            mesh(new THREE.BoxGeometry(1.2,0.06,0.02), red, x,1.25,z+0.08);
-            for (let j=0;j<4;j++) mesh(new THREE.BoxGeometry(0.9,0.035,0.02), ink, x,0.95-j*0.18,z+0.09);
-          }
-          addArc(new THREE.Vector3(-4.5,0.2,0), new THREE.Vector3(4.5,0.2,0), red, 0.8);
-        } else if (mode === 'peta') {
-          const islands = [[-3,-1],[ -1,2],[2,-2],[3.6,1.4],[0,-3.3]];
-          islands.forEach(([x,z], i) => {
-            const h = 0.55 + (i % 3) * 0.28;
-            const g = new THREE.CylinderGeometry(0.95, 1.15, h, 6);
-            const m = mesh(g, i % 2 ? ink : darkRed, x, h / 2 - 0.35, z);
-            m.rotation.y = i * 0.5;
-          });
-          mesh(new THREE.CylinderGeometry(0.16, 0.32, 2.4, 8), ink, 0, 0.9, 0);
-          mesh(new THREE.SphereGeometry(0.18, 16, 16), red, 0, 2.2, 0);
-          islands.forEach(([x,z]) => addArc(new THREE.Vector3(x,0.1,z), new THREE.Vector3(0,2.18,0)));
-        } else if (mode === 'perangkat') {
-          const devices = [
-            { n: 'phone', x: -3.1, z: 0 }, { n: 'laptop', x: -1.6, z: 2.1 },
-            { n: 'tv', x: 0.5, z: 2.7 }, { n: 'router', x: 2.7, z: 1.2 },
-            { n: 'car', x: 3, z: -1.4 }, { n: 'watch', x: 0.4, z: -2.6 },
-            { n: 'cam', x: -2.2, z: -1.9 }
+          const items = [
+            { x:-2.4, g:()=>addMesh(new THREE.BoxGeometry(0.8,0.6,0.6), redMat,-2.4,0.45,0) },
+            { x:0, g:()=>{ addMesh(new THREE.CylinderGeometry(0.42,0.42,0.5,8), amberMat,0,0.45,0); addRing(0.62,C.amber,0,0.75,0); } },
+            { x:2.4, g:()=>addMesh(new THREE.TorusGeometry(0.4,0.1,10,28), greenMat,2.4,0.5,0) }
           ];
-          devices.forEach((d,i) => {
-            const g = i % 2 ? new THREE.BoxGeometry(0.7,0.5,0.35) : new THREE.BoxGeometry(0.45,0.75,0.25);
-            mesh(g, i % 3 === 0 ? red : ink, d.x, 0.35, d.z);
-            addArc(new THREE.Vector3(d.x,0.55,d.z), new THREE.Vector3(0,1.7,0), red, 0.8);
+          items.forEach((it,i)=>{
+            addMesh(new THREE.BoxGeometry(1.3,0.12,1.3), darkMat, it.x,0.08,0);
+            it.g();
+            if(i<2) addBeam(new THREE.Vector3(it.x+0.55,0.45,0), new THREE.Vector3(items[i+1].x-0.55,0.45,0), C.red, 0.55, 1);
           });
-          mesh(new THREE.CylinderGeometry(0.28,0.48,1.6,8), ink, 0,0.5,0);
-          mesh(new THREE.SphereGeometry(0.22,16,16), red, 0,1.7,0);
-        } else if (mode === 'jejak') {
-          const xs = [-3.6,-1.8,0,1.8,3.6];
-          xs.forEach((x,i) => {
-            mesh(new THREE.BoxGeometry(1.05,0.65,0.65), i===4?red:ink, x,0.35,0);
-            if (i < xs.length-1) addArc(new THREE.Vector3(x+0.55,0.35,0), new THREE.Vector3(xs[i+1]-0.55,0.35,0), red, 0.5);
+          addTower(0,-2.6,0.7);
+        } else if (mode === 'tap' || mode === 'animasi' || mode === 'perangkat' || mode === 'jejak') {
+          const kinds = ['phone','laptop','tv','router','car','watch','camera'];
+          kinds.forEach((kind,i)=>{
+            const a = (i/kinds.length)*Math.PI*2;
+            const x = Math.cos(a)*3.2, z = Math.sin(a)*2.4;
+            addDevice(x,z,kind,i%3===0?redMat:greyMat);
+            addBeam(new THREE.Vector3(x,0.55,z), new THREE.Vector3(0,1.6,0), i%2?C.red:C.amber, 0.85, 2);
           });
-          mesh(new THREE.CylinderGeometry(0.12,0.22,1.2,8), darkRed, 0,1.6,0);
-        } else if (mode === 'pengalihan') {
-          for (let i=0;i<4;i++) {
-            const ring = mesh(new THREE.TorusGeometry(1.1 + i*0.48, 0.035, 8, 64), i%2?red:ink, 0,0.5,0);
-            ring.rotation.x = Math.PI/2 + i*0.18;
+          addTower(0,0,1.05);
+          addRing(1.5,C.red,0,0.05,0);
+        } else if (mode === 'impact') {
+          [0.7,1.3,2.0,2.8,3.6].forEach((r,i)=>addRing(r,i%2?C.amber:C.red,0,0.06,0));
+          for (let i=0;i<7;i++) {
+            const x = -3 + i;
+            addMesh(new THREE.BoxGeometry(0.42,0.42,0.42), i%2?redMat:greyMat, x, 0.3+(i%3)*0.35, -2.2);
           }
-          for (let i=0;i<8;i++) {
-            const a = (i/8)*Math.PI*2;
-            addArc(new THREE.Vector3(Math.cos(a)*2.7,0.2,Math.sin(a)*2.7), new THREE.Vector3(0,0.8,0), red, 0.7);
+          addBeam(new THREE.Vector3(-3.5,0.1,2), new THREE.Vector3(0,0.4,0), C.red, 0.4, 1);
+          addBeam(new THREE.Vector3(3.5,0.1,2), new THREE.Vector3(0,0.4,0), C.amber, 0.4, 1);
+        } else if (mode === 'shield') {
+          addMesh(new THREE.CylinderGeometry(1.55,1.55,0.2,6), darkMat,0,0.65,0);
+          addMesh(new THREE.CylinderGeometry(1.18,1.18,0.24,6), greenMat,0,0.68,0.02,false);
+          addRing(2.05,C.green,0,0.12,0);
+          addRing(2.5,C.red,0,0.12,0);
+          addRing(1.7,C.amber,0,0.68,0,true);
+          for(let i=0;i<8;i++){
+            const a=(i/8)*Math.PI*2;
+            addMesh(new THREE.SphereGeometry(0.07,10,10), i%2?redMat:greenMat, Math.cos(a)*2.3,0.7,Math.sin(a)*2.3,false);
           }
-        } else if (mode === 'opini') {
-          const g = new THREE.PlaneGeometry(8,4.2,60,24);
-          geoms.push(g);
-          wave = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color:0xb11226, roughness:1, side:THREE.DoubleSide }));
-          wave.rotation.x = -Math.PI/2.45;
-          wave.position.y = 0.2;
-          rootGroup.add(wave);
-          for (let i=0;i<6;i++) addArc(new THREE.Vector3(-4+i*1.6,0.1,-2), new THREE.Vector3(-4+i*1.6,0.1,2), ink, 0.45);
-        } else if (mode === 'rakyat') {
-          mesh(new THREE.CylinderGeometry(1.4,1.55,0.35,32), ink, 0,-0.25,0);
-          [-0.55,0,0.55].forEach((x,i) => mesh(new THREE.CapsuleGeometry(0.25, 1.4 - Math.abs(i-1)*0.25, 6, 12), i===1?red:ink, x,0.85,0));
-          mesh(new THREE.TorusGeometry(1.9,0.025,8,64), red, 0,-0.08,0).rotation.x = Math.PI/2;
+        } else if (mode === 'arsip') {
+          for(let i=0;i<8;i++){
+            const x=-3+(i%4)*2, z=-1.4+Math.floor(i/4)*2.8;
+            addMesh(new THREE.BoxGeometry(1.35,1.7,0.1), i%2?darkMat:greyMat, x,0.55,z);
+            addMesh(new THREE.BoxGeometry(0.9,0.05,0.02), redMat, x,1.05,z+0.07,false);
+            for(let j=0;j<4;j++) addMesh(new THREE.BoxGeometry(0.7,0.025,0.02), greenMat, x,0.85-j*0.16,z+0.07,false);
+          }
+          addBeam(new THREE.Vector3(-4.5,0.2,0), new THREE.Vector3(4.5,0.2,0), C.red, 0.7, 3);
+        } else {
+          const islands = [[-3,-1],[-1,2],[2,-2],[3.6,1.4],[0,-3.3]];
+          islands.forEach(([x,z],i)=>addMesh(new THREE.CylinderGeometry(0.9,1.15,0.55+(i%3)*0.25,6), i%2?darkMat:redMat, x,0.25,z));
+          addTower(0,0,1);
+          islands.forEach(([x,z])=>addBeam(new THREE.Vector3(x,0.2,z), new THREE.Vector3(0,2.1,0), C.red, 1.0, 2));
         }
 
         const tick = () => { clock = new Date().toISOString().slice(11,19) + ' UTC'; };
         tick();
-        const timer = setInterval(tick, 1000);
-
+        const timer = setInterval(tick,1000);
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const start = performance.now();
         let raf;
 
         function animate(now) {
-          const t = (now - start) / 1000;
+          const t = (now-start)/1000;
           controls.update();
-          rootGroup.rotation.y = reduce ? 0.15 : Math.sin(t*0.12)*0.18;
-          arcs.forEach((a) => {
-            a.phase = (a.phase + 0.0035 * a.speed * 60) % 1;
-            a.p.position.copy(a.curve.getPoint(a.phase));
-          });
-          if (wave) {
-            const pos = wave.geometry.attributes.position;
-            for (let i=0;i<pos.count;i++) {
-              const x = pos.getX(i);
-              const y = pos.getY(i);
-              pos.setZ(i, Math.sin(x*1.4 + t*1.5)*0.18 + Math.sin(y*2.1 - t*0.9)*0.08);
-            }
-            pos.needsUpdate = true;
-          }
+          root.rotation.y = reduce ? 0.18 : Math.sin(t*0.12)*0.14;
+          dust.rotation.y += reduce ? 0 : 0.00025;
+          rotators.forEach(r => { if(!reduce) r.obj.rotation[r.axis] += r.speed*0.01; });
+          beams.forEach(b => b.list.forEach((p,i)=>{
+            p.phase = (p.phase + (reduce ? 0 : 0.0035 + b.speed*0.01)) % 1;
+            p.mesh.position.copy(b.curve.getPoint(p.phase));
+            p.mesh.rotation.x += 0.02;
+          }));
+          pulses.forEach((p,i)=>{ const s = reduce ? 1 : 1 + Math.sin(t*3+i)*0.16; p.scale.setScalar(s); });
           renderer.render(scene,camera);
           raf = requestAnimationFrame(animate);
         }
+        raf = requestAnimationFrame(animate);
 
-        if (reduce) {
-          renderer.render(scene,camera);
-        } else {
-          raf = requestAnimationFrame(animate);
-        }
-
-        const ro = new ResizeObserver(() => {
-          if (!host) return;
-          camera.aspect = host.clientWidth / host.clientHeight;
+        const ro = new ResizeObserver(()=>{
+          if(!host) return;
+          camera.aspect = host.clientWidth/host.clientHeight;
           camera.updateProjectionMatrix();
-          renderer.setSize(host.clientWidth, host.clientHeight);
+          renderer.setSize(host.clientWidth,host.clientHeight);
           renderer.render(scene,camera);
         });
         ro.observe(host);
 
-        const onKey = (e) => {
-          if (e.key === 'ArrowLeft') rootGroup.rotation.y -= 0.12;
-          if (e.key === 'ArrowRight') rootGroup.rotation.y += 0.12;
+        const onKey = (e)=>{
+          if(e.key==='ArrowLeft') root.rotation.y -= 0.12;
+          if(e.key==='ArrowRight') root.rotation.y += 0.12;
           renderer.render(scene,camera);
         };
-        window.addEventListener('keydown', onKey);
+        window.addEventListener('keydown',onKey);
 
         cleanupFn = () => {
           clearInterval(timer);
           cancelAnimationFrame(raf);
           ro.disconnect();
-          window.removeEventListener('keydown', onKey);
+          window.removeEventListener('keydown',onKey);
           controls.dispose();
-          geoms.forEach(g => g.dispose());
-          mats.forEach(m => m.dispose());
+          geoms.forEach(g=>g.dispose());
+          mats.forEach(m=>m.dispose());
           renderer.dispose();
-          if (renderer.domElement.parentNode === host) host.removeChild(renderer.domElement);
+          if(renderer.domElement.parentNode===host) host.removeChild(renderer.domElement);
         };
       } catch (err) {
         webglFailed = true;
@@ -254,43 +301,41 @@
   <div class="scene-host" bind:this={host}></div>
   {#if webglFailed}
     <svg class="fallback" viewBox="0 0 800 420" role="img" aria-label={label}>
-      <rect width="800" height="420" fill="#f4f1ea" />
-      <circle cx="400" cy="210" r="120" fill="none" stroke="#1b1b1b" stroke-width="2" />
-      <circle cx="400" cy="210" r="58" fill="#b11226" />
-      <path d="M180 210 L342 210 M458 210 L620 210 M400 90 L400 152 M400 268 L400 330" stroke="#1b1b1b" stroke-width="2" />
+      <rect width="800" height="420" fill="#07090b" />
+      <circle cx="400" cy="210" r="120" fill="none" stroke="#ff2d3f" stroke-width="2" />
+      <circle cx="400" cy="210" r="58" fill="none" stroke="#39ff88" stroke-width="2" />
+      <path d="M180 210 L342 210 M458 210 L620 210 M400 90 L400 152 M400 268 L400 330" stroke="#ff2d3f" stroke-width="2" />
     </svg>
   {/if}
-  <div class="scene-hud scene-hud-top">
-    <span>NODE / {mode.toUpperCase()}</span>
+  <div class="crt" aria-hidden="true"></div>
+  <div class="hud hud-top">
+    <span class="blink">&#9888; {mode.toUpperCase()}</span>
     <span>{clock}</span>
   </div>
-  <div class="scanline" aria-hidden="true"></div>
-  <div class="scene-hud scene-hud-bottom">
-    <span>{pick(ui.scanning, langValue)}</span>
+  <div class="hud hud-bottom">
+    <span>{pick(ui.signal, langValue)}: {pick(ui.online, langValue)}</span>
     <span>{pick(ui.fictionalDataset, langValue)}</span>
   </div>
-  <div class="scene-ui">
-    <span class="scene-tag">3D</span>
-    <span class="scene-hint">{label}</span>
-    <button type="button" onclick={() => resetView()}>Reset</button>
+  <div class="controls">
+    <span>{label}</span>
+    <button type="button" onclick={() => resetView()}>RESET VIEW</button>
   </div>
 </div>
 
 <style>
-  .scene-shell { position: relative; min-height: 58svh; overflow: hidden; background: #f4f1ea; }
+  .scene-shell { position: relative; min-height: 56svh; overflow: hidden; background: #07090b; border: 1px solid #ff2d3f; }
   .scene-host { position: absolute; inset: 0; }
   .scene-host :global(canvas) { display: block; width: 100%; height: 100%; }
   .fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .scene-ui { position: absolute; inset: auto 12px 12px 12px; display: flex; gap: 8px; align-items: center; pointer-events: none; }
-  .scene-ui > * { pointer-events: auto; }
-  .scene-tag { background: #1b1b1b; color: #f4f1ea; padding: 6px 10px; font-size: 13px; }
-  .scene-hint { background: #f4f1ea; color: #1b1b1b; padding: 6px 10px; font-size: 13px; }
-  button { background: #b11226; color: #fff; border: 0; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; }
-  button:focus-visible { outline: 2px solid #1b1b1b; outline-offset: 2px; }
-  .scene-hud { position: absolute; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; font-size: 11px; letter-spacing: .08em; color: #1b1b1b; }
-  .scene-hud-top { top: 12px; }
-  .scene-hud-bottom { bottom: 54px; color: #6e0c1b; }
-  .scanline { position: absolute; left: 0; right: 0; top: 18%; height: 1px; background: rgba(177,18,38,.35); pointer-events: none; animation: scan 7s linear infinite; }
-  @keyframes scan { 0% { top: 12%; } 50% { top: 82%; } 100% { top: 12%; } }
-  @media (prefers-reduced-motion: reduce) { .scanline { animation: none; } }
+  .crt { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,45,63,.055) 0 1px, transparent 1px 5px); }
+  .hud { position: absolute; left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; font-size: 10px; letter-spacing: .12em; color: #39ff88; text-transform: uppercase; }
+  .hud-top { top: 10px; }
+  .hud-bottom { bottom: 10px; color: #ffb000; }
+  .blink { animation: blink 1.1s steps(2,end) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .controls { position: absolute; left: 12px; right: 12px; bottom: 36px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 11px; color: #e8eef2; pointer-events: none; }
+  .controls span { background: rgba(7,9,11,.86); padding: 6px 8px; border-left: 2px solid #ff2d3f; }
+  button { pointer-events: auto; background: #ff2d3f; color: #07090b; border: 0; padding: 8px 12px; font: inherit; font-weight: 700; font-size: 10px; letter-spacing: .08em; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #ffb000; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
 </style>
