@@ -5,6 +5,7 @@
   let { mode = 'peta', label = '' } = $props();
   let langValue = $derived($lang);
   let clock = $state('00:00:00 UTC');
+  let webglFailed = $state(false);
   let resetView = () => {};
 
   onMount(() => {
