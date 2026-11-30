@@ -29,7 +29,7 @@
         scene.fog = new THREE.Fog(C.bg, 12, 28);
 
         const camera = new THREE.PerspectiveCamera(46, host.clientWidth / host.clientHeight, 0.1, 100);
-        const home = new THREE.Vector3(0, 3.0, 8.4);
+        const home = new THREE.Vector3(0, 2.5, 7.2);
         camera.position.copy(home);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
@@ -44,19 +44,19 @@
         controls.enablePan = false;
         controls.minDistance = 3.5;
         controls.maxDistance = 18;
-        controls.target.set(0, 0.5, 0);
-        resetView = () => { camera.position.copy(home); controls.target.set(0,0.5,0); controls.update(); };
+        controls.target.set(0, 0.9, 0);
+        resetView = () => { camera.position.copy(home); controls.target.set(0,0.9,0); controls.update(); };
 
         scene.add(new THREE.AmbientLight(0xffffff, 1.25));
         const key = new THREE.DirectionalLight(0xffffff, 1.35);
         key.position.set(5,8,6);
         scene.add(key);
-        const rim = new THREE.PointLight(C.red, 4.2, 18);
+        const rim = new THREE.PointLight(C.red, 3.2, 18);
         rim.position.set(-4,3,-3);
         scene.add(rim);
 
         const root = new THREE.Group();
-        root.scale.setScalar(1.14);
+        root.scale.setScalar(1.32);
         scene.add(root);
         const geoms = [];
         const mats = [];
@@ -69,8 +69,8 @@
           mats.push(m); return m;
         };
         const redMat = solid(C.red, C.red, 0.72);
-        const darkMat = solid(0x1b2329, 0x000000, 0);
-        const greyMat = solid(0x4a525a, 0x000000, 0);
+        const darkMat = solid(0x243039, 0x000000, 0);
+        const greyMat = solid(0x5a646e, 0x000000, 0);
         const greenMat = solid(C.green, C.green, 0.62);
         const amberMat = solid(C.amber, C.amber, 0.6);
 
@@ -139,7 +139,7 @@
           ctx.fillRect(0,0,128,128);
           const tex = new THREE.CanvasTexture(c);
           textures.push(tex);
-          const sm = new THREE.SpriteMaterial({ map: tex, color, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+          const sm = new THREE.SpriteMaterial({ map: tex, color, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false });
           mats.push(sm);
           const sprite = new THREE.Sprite(sm);
           sprite.position.set(x,y,z);
@@ -151,7 +151,7 @@
           addMesh(new THREE.CylinderGeometry(0.22*scale,0.46*scale,1.8*scale,8), darkMat, x,0.9*scale,z);
           addMesh(new THREE.CylinderGeometry(0.12*scale,0.24*scale,0.7*scale,8), redMat, x,2.05*scale,z);
           const l = addMesh(new THREE.SphereGeometry(0.15*scale,16,16), greenMat, x,2.5*scale,z, false);
-          addGlow(x, 2.5*scale, z, C.red, 2.8*scale);
+          addGlow(x, 2.5*scale, z, C.red, 2.0*scale);
           pulses.push(l);
           return l;
         }
@@ -354,7 +354,7 @@
   .scene-host { position: absolute; inset: 0; }
   .scene-host :global(canvas) { display: block; width: 100%; height: 100%; }
   .fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .crt { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,45,63,.055) 0 1px, transparent 1px 5px); }
+  .crt { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,45,63,.03) 0 1px, transparent 1px 5px); }
   .hud { position: absolute; left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; font-size: 10px; letter-spacing: .12em; color: #39ff88; text-transform: uppercase; }
   .hud-top { top: 10px; }
   .hud-bottom { bottom: 10px; color: #ffb000; }
