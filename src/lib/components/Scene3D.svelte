@@ -1,13 +1,28 @@
 <script>
   import { onMount } from 'svelte';
   import { lang, pick, ui } from '$lib/i18n.js';
+  import { base } from '$app/paths';
 
   let { mode = 'peta', label = '' } = $props();
   let langValue = $derived($lang);
   let clock = $state('00:00:00 UTC');
   let webglFailed = $state(false);
+  let modelFailed = $state(false);
   let host;
   let resetView = () => {};
+
+  // Referensi aset 3D yang diambil dari pustaka publik
+  const modelFor = {
+    peta: '/models/ToyCar.glb',
+    tools: '/models/DamagedHelmet.glb',
+    tap: '/models/ToyCar.glb',
+    impact: '/models/DamagedHelmet.glb',
+    shield: '/models/ToyCar.glb',
+    arsip: '/models/ToyCar.glb',
+    perangkat: '/models/ToyCar.glb',
+    jejak: '/models/ToyCar.glb',
+    animasi: '/models/ToyCar.glb'
+  };
 
   onMount(() => {
     let disposed = false;
@@ -17,16 +32,13 @@
       try {
         const THREE = await import('three');
         const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
-        if (disposed || !host) return;
-
-        const C = {
-          bg: 0x090c10, panel: 0x0d1114, red: 0xff2d3f, amber: 0xffb000,
-          green: 0x39ff88, line: 0x2a3036, grey: 0x7b858e, white: 0xe8eef2
-        };
+        const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+        const basePath = base;
+        const modelUrl = modelFor[mode] ? `${basePath}${modelFor[mode]}` : '';
 
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(C.bg);
-        scene.fog = new THREE.Fog(C.bg, 12, 28);
+        scene.background = new THREE.Color(0x090c10);
+        scene.fog = new THREE.Fog(0x090c10, 12, 28);
 
         const camera = new THREE.PerspectiveCamera(46, host.clientWidth / host.clientHeight, 0.1, 100);
         const home = new THREE.Vector3(0, 2.5, 7.2);
@@ -51,7 +63,7 @@
         const key = new THREE.DirectionalLight(0xffffff, 1.35);
         key.position.set(5,8,6);
         scene.add(key);
-        const rim = new THREE.PointLight(C.red, 3.2, 18);
+        const rim = new THREE.PointLight(0xff2d3f, 3.2, 18);
         rim.position.set(-4,3,-3);
         scene.add(rim);
 
@@ -68,30 +80,13 @@
           const m = new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: intensity, roughness: 0.62, metalness: 0.18 });
           mats.push(m); return m;
         };
-        const redMat = solid(C.red, C.red, 0.72);
+        const redMat = solid(0xff2d3f, 0xff2d3f, 0.72);
         const darkMat = solid(0x243039, 0x000000, 0);
         const greyMat = solid(0x5a646e, 0x000000, 0);
-        const greenMat = solid(C.green, C.green, 0.62);
-        const amberMat = solid(C.amber, C.amber, 0.6);
+        const greenMat = solid(0x39ff88, 0x39ff88, 0.62);
+        const amberMat = solid(0xffb000, 0xffb000, 0.6);
 
-        function addMesh(geometry, material, x=0, y=0, z=0, wire=true) {
-          geoms.push(geometry);
-          const m = new THREE.Mesh(geometry, material);
-          m.position.set(x,y,z);
-          root.add(m);
-          if (wire) {
-            const eg = new THREE.EdgesGeometry(geometry, 24);
-            geoms.push(eg);
-            const lm = new THREE.LineBasicMaterial({ color: C.red, transparent: true, opacity: 0.82 });
-            mats.push(lm);
-            const line = new THREE.LineSegments(eg, lm);
-            line.position.copy(m.position);
-            root.add(line);
-          }
-          return m;
-        }
-
-        function addRing(radius, color = C.red, x=0, y=0, z=0, vertical=false) {
+        const addRing = (radius, color=C.red, x=0, y=0, z=0, vertical=false) => {
           const g = new THREE.TorusGeometry(radius, 0.018, 8, 96);
           geoms.push(g);
           const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 });
@@ -102,9 +97,9 @@
           root.add(ring);
           rotators.push({ obj: ring, speed: 0.12 + radius * 0.04, axis: vertical ? 'x' : 'y' });
           return ring;
-        }
+        };
 
-        function addBeam(a, b, color = C.red, lift = 1.1, packets = 2) {
+        function addBeam(a, b, color=C.red, lift=1.1, packets=2) {
           const mid = a.clone().add(b).multiplyScalar(0.5);
           mid.y += lift;
           const curve = new THREE.QuadraticBezierCurve3(a.clone(), mid, b.clone());
@@ -126,37 +121,18 @@
           beams.push({ curve, list, speed: 0.12 + Math.random()*0.08 });
         }
 
-        const textures = [];
-        function addGlow(x, y, z, color = C.red, size = 3.2) {
-          const c = document.createElement('canvas');
-          c.width = c.height = 128;
-          const ctx = c.getContext('2d');
-          const g = ctx.createRadialGradient(64,64,4,64,64,64);
-          g.addColorStop(0, '#ffffff');
-          g.addColorStop(0.2, '#ff6b78');
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g;
-          ctx.fillRect(0,0,128,128);
-          const tex = new THREE.CanvasTexture(c);
-          textures.push(tex);
-          const sm = new THREE.SpriteMaterial({ map: tex, color, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false });
-          mats.push(sm);
-          const sprite = new THREE.Sprite(sm);
-          sprite.position.set(x,y,z);
-          sprite.scale.set(size,size,1);
-          root.add(sprite);
-        }
-
         function addTower(x=0, z=0, scale=1) {
           addMesh(new THREE.CylinderGeometry(0.22*scale,0.46*scale,1.8*scale,8), darkMat, x,0.9*scale,z);
           addMesh(new THREE.CylinderGeometry(0.12*scale,0.24*scale,0.7*scale,8), redMat, x,2.05*scale,z);
           const l = addMesh(new THREE.SphereGeometry(0.15*scale,16,16), greenMat, x,2.5*scale,z, false);
-          addGlow(x, 2.5*scale, z, C.red, 2.0*scale);
+          const c = new THREE.PointLight(0xff2d3f, 2.8, 18);
+          c.position.set(x,2.9*scale,z);
+          scene.add(c);
           pulses.push(l);
           return l;
         }
 
-        function addDevice(x, z, kind, color = redMat) {
+        function addDevice(x, z, kind, color=redMat) {
           if (kind === 'phone') {
             addMesh(new THREE.BoxGeometry(0.42,0.78,0.16), color, x,0.45,z);
             addMesh(new THREE.BoxGeometry(0.32,0.56,0.02), greyMat, x,0.46,z+0.09, false);
@@ -183,19 +159,33 @@
         }
 
         // floor grid
-        const grid = new THREE.GridHelper(18, 18, C.line, 0x15191d);
+        const grid = new THREE.GridHelper(18, 18, 0x2a3036, 0x15191d);
         grid.position.y = -0.02;
         root.add(grid);
         grid.material.transparent = true;
         grid.material.opacity = 0.5;
 
+        // model reference
+        if (modelUrl) {
+          try {
+            const loader = new GLTFLoader();
+            const gltf = await loader.loadAsync(modelUrl);
+            const model = gltf.scene;
+            model.scale.setScalar(0.78);
+            model.position.set(0, -0.28, 0);
+            root.add(model);
+          } catch (e) {
+            modelFailed = true;
+          }
+        }
+
         // procedural dust
         const dustGeo = new THREE.BufferGeometry();
         const dustPos = [];
-        for (let i=0;i<220;i++) dustPos.push((Math.random()-0.5)*16, Math.random()*5, (Math.random()-0.5)*12);
+        for (let i=0;i<260;i++) dustPos.push((Math.random()-0.5)*18, Math.random()*5, (Math.random()-0.5)*14);
         dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dustPos,3));
         geoms.push(dustGeo);
-        const dustMat = new THREE.PointsMaterial({ color: C.grey, size: 0.025, transparent: true, opacity: 0.55 });
+        const dustMat = new THREE.PointsMaterial({ color: 0x7b858e, size: 0.032, transparent: true, opacity: 0.5 });
         mats.push(dustMat);
         const dust = new THREE.Points(dustGeo, dustMat);
         root.add(dust);
@@ -203,21 +193,21 @@
         if (mode === 'target') {
           addTower(0,0,0.9);
           addMesh(new THREE.BoxGeometry(0.6,0.9,0.35), redMat, 0,0.55,0);
-          [0.9,1.5,2.1,2.8].forEach((r,i)=>addRing(r, i%2?C.amber:C.red, 0,0.06,0));
-          addRing(1.1, C.red, 0,0.7,0, true);
-          addBeam(new THREE.Vector3(-4,0.1,-2.8), new THREE.Vector3(0,0.9,0), C.red, 0.7, 2);
-          addBeam(new THREE.Vector3(4,0.1,-2.8), new THREE.Vector3(0,0.9,0), C.amber, 0.7, 2);
-          addBeam(new THREE.Vector3(0,0.1,3.6), new THREE.Vector3(0,0.9,0), C.green, 0.5, 1);
+          [0.9,1.5,2.1,2.8].forEach((r,i)=>addRing(r, i%2?0xffb000:0xff2d3f, 0,0.06,0));
+          addRing(1.1, 0xff2d3f, 0,0.7,0, true);
+          addBeam(new THREE.Vector3(-4,0.1,-2.8), new THREE.Vector3(0,0.9,0), 0xff2d3f, 0.7, 2);
+          addBeam(new THREE.Vector3(4,0.1,-2.8), new THREE.Vector3(0,0.9,0), 0xffb000, 0.7, 2);
+          addBeam(new THREE.Vector3(0,0.1,3.6), new THREE.Vector3(0,0.9,0), 0x39ff88, 0.5, 1);
         } else if (mode === 'tools') {
           const items = [
             { x:-2.4, g:()=>addMesh(new THREE.BoxGeometry(0.8,0.6,0.6), redMat,-2.4,0.45,0) },
-            { x:0, g:()=>{ addMesh(new THREE.CylinderGeometry(0.42,0.42,0.5,8), amberMat,0,0.45,0); addRing(0.62,C.amber,0,0.75,0); } },
+            { x:0, g:()=>{ addMesh(new THREE.CylinderGeometry(0.42,0.42,0.5,8), amberMat,0,0.45,0); addRing(0.62,0xffb000,0,0.75,0); } },
             { x:2.4, g:()=>addMesh(new THREE.TorusGeometry(0.4,0.1,10,28), greenMat,2.4,0.5,0) }
           ];
           items.forEach((it,i)=>{
             addMesh(new THREE.BoxGeometry(1.3,0.12,1.3), darkMat, it.x,0.08,0);
             it.g();
-            if(i<2) addBeam(new THREE.Vector3(it.x+0.55,0.45,0), new THREE.Vector3(items[i+1].x-0.55,0.45,0), C.red, 0.55, 1);
+            if(i<2) addBeam(new THREE.Vector3(it.x+0.55,0.45,0), new THREE.Vector3(items[i+1].x-0.55,0.45,0), 0xff2d3f, 0.55, 1);
           });
           addTower(0,-2.6,0.7);
         } else if (mode === 'tap' || mode === 'animasi' || mode === 'perangkat' || mode === 'jejak') {
@@ -226,24 +216,24 @@
             const a = (i/kinds.length)*Math.PI*2;
             const x = Math.cos(a)*3.2, z = Math.sin(a)*2.4;
             addDevice(x,z,kind,i%3===0?redMat:greyMat);
-            addBeam(new THREE.Vector3(x,0.55,z), new THREE.Vector3(0,1.6,0), i%2?C.red:C.amber, 0.85, 2);
+            addBeam(new THREE.Vector3(x,0.55,z), new THREE.Vector3(0,1.6,0), i%2?0xff2d3f:0xffb000, 0.85, 2);
           });
           addTower(0,0,1.05);
-          addRing(1.5,C.red,0,0.05,0);
+          addRing(1.5,0xff2d3f,0,0.05,0);
         } else if (mode === 'impact') {
-          [0.7,1.3,2.0,2.8,3.6].forEach((r,i)=>addRing(r,i%2?C.amber:C.red,0,0.06,0));
+          [0.7,1.3,2.0,2.8,3.6].forEach((r,i)=>addRing(r,i%2?0xffb000:0xff2d3f,0,0.06,0));
           for (let i=0;i<7;i++) {
             const x = -3 + i;
             addMesh(new THREE.BoxGeometry(0.42,0.42,0.42), i%2?redMat:greyMat, x, 0.3+(i%3)*0.35, -2.2);
           }
-          addBeam(new THREE.Vector3(-3.5,0.1,2), new THREE.Vector3(0,0.4,0), C.red, 0.4, 1);
-          addBeam(new THREE.Vector3(3.5,0.1,2), new THREE.Vector3(0,0.4,0), C.amber, 0.4, 1);
+          addBeam(new THREE.Vector3(-3.5,0.1,2), new THREE.Vector3(0,0.4,0), 0xff2d3f, 0.4, 1);
+          addBeam(new THREE.Vector3(3.5,0.1,2), new THREE.Vector3(0,0.4,0), 0xffb000, 0.4, 1);
         } else if (mode === 'shield') {
           addMesh(new THREE.CylinderGeometry(1.55,1.55,0.2,6), darkMat,0,0.65,0);
           addMesh(new THREE.CylinderGeometry(1.18,1.18,0.24,6), greenMat,0,0.68,0.02,false);
-          addRing(2.05,C.green,0,0.12,0);
-          addRing(2.5,C.red,0,0.12,0);
-          addRing(1.7,C.amber,0,0.68,0,true);
+          addRing(2.05,0x39ff88,0,0.12,0);
+          addRing(2.5,0xff2d3f,0,0.12,0);
+          addRing(1.7,0xffb000,0,0.68,0,true);
           for(let i=0;i<8;i++){
             const a=(i/8)*Math.PI*2;
             addMesh(new THREE.SphereGeometry(0.07,10,10), i%2?redMat:greenMat, Math.cos(a)*2.3,0.7,Math.sin(a)*2.3,false);
@@ -255,12 +245,12 @@
             addMesh(new THREE.BoxGeometry(0.9,0.05,0.02), redMat, x,1.05,z+0.07,false);
             for(let j=0;j<4;j++) addMesh(new THREE.BoxGeometry(0.7,0.025,0.02), greenMat, x,0.85-j*0.16,z+0.07,false);
           }
-          addBeam(new THREE.Vector3(-4.5,0.2,0), new THREE.Vector3(4.5,0.2,0), C.red, 0.7, 3);
+          addBeam(new THREE.Vector3(-4.5,0.2,0), new THREE.Vector3(4.5,0.2,0), 0xff2d3f, 0.7, 3);
         } else {
           const islands = [[-3,-1],[-1,2],[2,-2],[3.6,1.4],[0,-3.3]];
           islands.forEach(([x,z],i)=>addMesh(new THREE.CylinderGeometry(0.9,1.15,0.55+(i%3)*0.25,6), i%2?darkMat:redMat, x,0.25,z));
           addTower(0,0,1);
-          islands.forEach(([x,z])=>addBeam(new THREE.Vector3(x,0.2,z), new THREE.Vector3(0,2.1,0), C.red, 1.0, 2));
+          islands.forEach(([x,z])=>addBeam(new THREE.Vector3(x,0.2,z), new THREE.Vector3(0,2.1,0), 0xff2d3f, 1.0, 2));
         }
 
         const tick = () => { clock = new Date().toISOString().slice(11,19) + ' UTC'; };
@@ -311,7 +301,6 @@
           controls.dispose();
           geoms.forEach(g=>g.dispose());
           mats.forEach(m=>m.dispose());
-          textures.forEach(t=>t.dispose());
           renderer.dispose();
           if(renderer.domElement.parentNode===host) host.removeChild(renderer.domElement);
         };
@@ -334,6 +323,9 @@
       <path d="M180 210 L342 210 M458 210 L620 210 M400 90 L400 152 M400 268 L400 330" stroke="#ff2d3f" stroke-width="2" />
     </svg>
   {/if}
+  {#if modelFailed}
+    <div class="model-placeholder" role="status">MODEL REDANA</div>
+  {/if}
   <div class="crt" aria-hidden="true"></div>
   <div class="hud hud-top">
     <span class="blink">&#9888; {mode.toUpperCase()}</span>
@@ -348,12 +340,12 @@
     <button type="button" onclick={() => resetView()}>RESET VIEW</button>
   </div>
 </div>
-
 <style>
   .scene-shell { position: relative; min-height: 56svh; overflow: hidden; background: #07090b; border: 1px solid #ff2d3f; }
   .scene-host { position: absolute; inset: 0; }
   .scene-host :global(canvas) { display: block; width: 100%; height: 100%; }
   .fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .model-placeholder, .model-failed { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ff2d3f; font-size: 12px; letter-spacing: 0.1em; font-weight: 700; background: #07090b; text-transform: uppercase; }
   .crt { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,45,63,.03) 0 1px, transparent 1px 5px); }
   .hud { position: absolute; left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; font-size: 10px; letter-spacing: .12em; color: #39ff88; text-transform: uppercase; }
   .hud-top { top: 10px; }
