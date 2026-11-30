@@ -13,3 +13,7 @@ Tipografi: Stack Sans Headline 300 untuk judul, Stack Sans Text 400 dan 500 untu
 3D: Three.js vanilla, SSR-safe, dynamic import di onMount. Peta fiktif prosedural, partikel data, kontrol drag dan zoom, fallback SVG, reduced motion statis.
 
 Bahasa default Indonesia. English tersedia lewat toggle. Semua data fiktif dan diberi label SIMULASI / FIKTIF.
+
+## Pembaruan realisme
+
+Tampilan diperkuat dengan panel berkas, ID kasus, cap klasifikasi, jam UTC, garis pindai, dan tabel rekaman yang menyerupai sistem administrasi. Semua masih diberi label fiktif dan memakai data sintetis. Realisme dipakai sebagai media literasi, bukan untuk menyesatkan.

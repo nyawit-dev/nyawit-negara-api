@@ -1,7 +1,10 @@
 <script>
   import { onMount } from 'svelte';
+  import { lang, pick, ui } from '$lib/i18n.js';
 
   let { mode = 'peta', label = '' } = $props();
+  let langValue = $derived($lang);
+  let clock = $state('00:00:00 UTC');
   let host;
   let webglFailed = $state(false);
   let resetView = () => {};
@@ -87,7 +90,16 @@
           arcs.push({ curve, p, phase: Math.random(), speed: 0.16 + Math.random() * 0.12 });
         }
 
-        if (mode === 'peta') {
+        if (mode === 'arsip') {
+          for (let i=0;i<6;i++) {
+            const x = -3 + (i % 3) * 3;
+            const z = -1.6 + Math.floor(i / 3) * 3;
+            mesh(new THREE.BoxGeometry(1.7,2.2,0.12), i%2 ? ink : paper, x,0.7,z);
+            mesh(new THREE.BoxGeometry(1.2,0.06,0.02), red, x,1.25,z+0.08);
+            for (let j=0;j<4;j++) mesh(new THREE.BoxGeometry(0.9,0.035,0.02), ink, x,0.95-j*0.18,z+0.09);
+          }
+          addArc(new THREE.Vector3(-4.5,0.2,0), new THREE.Vector3(4.5,0.2,0), red, 0.8);
+        } else if (mode === 'peta') {
           const islands = [[-3,-1],[ -1,2],[2,-2],[3.6,1.4],[0,-3.3]];
           islands.forEach(([x,z], i) => {
             const h = 0.55 + (i % 3) * 0.28;
@@ -142,6 +154,10 @@
           mesh(new THREE.TorusGeometry(1.9,0.025,8,64), red, 0,-0.08,0).rotation.x = Math.PI/2;
         }
 
+        const tick = () => { clock = new Date().toISOString().slice(11,19) + ' UTC'; };
+        tick();
+        const timer = setInterval(tick, 1000);
+
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const start = performance.now();
         let raf;
@@ -190,6 +206,7 @@
         window.addEventListener('keydown', onKey);
 
         cleanupFn = () => {
+          clearInterval(timer);
           cancelAnimationFrame(raf);
           ro.disconnect();
           window.removeEventListener('keydown', onKey);
@@ -218,6 +235,15 @@
       <path d="M180 210 L342 210 M458 210 L620 210 M400 90 L400 152 M400 268 L400 330" stroke="#1b1b1b" stroke-width="2" />
     </svg>
   {/if}
+  <div class="scene-hud scene-hud-top">
+    <span>NODE / {mode.toUpperCase()}</span>
+    <span>{clock}</span>
+  </div>
+  <div class="scanline" aria-hidden="true"></div>
+  <div class="scene-hud scene-hud-bottom">
+    <span>{pick(ui.scanning, langValue)}</span>
+    <span>{pick(ui.fictionalDataset, langValue)}</span>
+  </div>
   <div class="scene-ui">
     <span class="scene-tag">3D</span>
     <span class="scene-hint">{label}</span>
@@ -236,4 +262,10 @@
   .scene-hint { background: #f4f1ea; color: #1b1b1b; padding: 6px 10px; font-size: 13px; }
   button { background: #b11226; color: #fff; border: 0; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; }
   button:focus-visible { outline: 2px solid #1b1b1b; outline-offset: 2px; }
+  .scene-hud { position: absolute; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; font-size: 11px; letter-spacing: .08em; color: #1b1b1b; }
+  .scene-hud-top { top: 12px; }
+  .scene-hud-bottom { bottom: 54px; color: #6e0c1b; }
+  .scanline { position: absolute; left: 0; right: 0; top: 18%; height: 1px; background: rgba(177,18,38,.35); pointer-events: none; animation: scan 7s linear infinite; }
+  @keyframes scan { 0% { top: 12%; } 50% { top: 82%; } 100% { top: 12%; } }
+  @media (prefers-reduced-motion: reduce) { .scanline { animation: none; } }
 </style>

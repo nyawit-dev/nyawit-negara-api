@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const build = 'build';
-const required = ['index.html','perangkat/index.html','jejak/index.html','pengalihan/index.html','opini/index.html','rakyat/index.html'];
+const required = ['index.html','perangkat/index.html','jejak/index.html','pengalihan/index.html','opini/index.html','rakyat/index.html','arsip/index.html'];
 let ok = true;
 for (const p of required) {
   if (!fs.existsSync(path.join(build,p))) { console.error('MISSING',p); ok=false; }

@@ -14,5 +14,21 @@ export const ui = {
   drag: { id: 'Geser untuk memutar, scroll untuk zoom', en: 'Drag to rotate, scroll to zoom' },
   why: { id: 'Mengapa ini penting', en: 'Why this matters' },
   what: { id: 'Apa yang bisa kamu lakukan', en: 'What you can do' },
-  explore: { id: 'Jelajahi simulasi', en: 'Explore the simulation' }
+  explore: { id: 'Jelajahi simulasi', en: 'Explore the simulation' },
+  archive: { id: 'Arsip Berkas', en: 'Case Archive' },
+  dossier: { id: 'Berkas simulasi', en: 'Simulation dossier' },
+  classification: { id: 'KLASIFIKASI', en: 'CLASSIFICATION' },
+  record: { id: 'REKAMAN', en: 'RECORD' },
+  analysis: { id: 'ANALISIS', en: 'ANALYSIS' },
+  narrative: { id: 'NARASI', en: 'NARRATIVE' },
+  time: { id: 'WAKTU', en: 'TIME' },
+  node: { id: 'SIMpul', en: 'NODE' },
+  device: { id: 'PERANGKAT', en: 'DEVICE' },
+  signal: { id: 'SINYAL', en: 'SIGNAL' },
+  confidence: { id: 'KEYAKINAN', en: 'CONFIDENCE' },
+  note: { id: 'CATATAN', en: 'NOTE' },
+  status: { id: 'STATUS', en: 'STATUS' },
+  simulated: { id: 'SIMULATED', en: 'SIMULATED' },
+  fictionalDataset: { id: 'DATASET FIKTIF', en: 'FICTIONAL DATASET' },
+  scanning: { id: 'MEMINDAI', en: 'SCANNING' }
 };

@@ -1,5 +1,6 @@
 export const steps = {
   peta: {
+    key: 'peta',
     num: '01', slug: '/', sceneMode: 'peta',
     title: { id: 'Negara Api', en: 'Ember State' },
     subtitle: { id: 'Peta fiktif pengawasan dan narasi', en: 'A fictional map of surveillance and narrative' },
@@ -20,6 +21,7 @@ export const steps = {
     next: '/perangkat/'
   },
   perangkat: {
+    key: 'perangkat',
     num: '02', slug: '/perangkat/', sceneMode: 'perangkat',
     title: { id: 'Perangkat', en: 'Devices' },
     subtitle: { id: 'Apa yang bisa terekspos', en: 'What could be exposed' },
@@ -40,6 +42,7 @@ export const steps = {
     next: '/jejak/'
   },
   jejak: {
+    key: 'jejak',
     num: '03', slug: '/jejak/', sceneMode: 'jejak',
     title: { id: 'Jejak Data', en: 'Data Trails' },
     subtitle: { id: 'Dari sinyal menjadi keputusan', en: 'From signal to decision' },
@@ -59,6 +62,7 @@ export const steps = {
     next: '/pengalihan/'
   },
   pengalihan: {
+    key: 'pengalihan',
     num: '04', slug: '/pengalihan/', sceneMode: 'pengalihan',
     title: { id: 'Pengalihan Isu', en: 'Issue Diversion' },
     subtitle: { id: 'Bagaimana topik berubah', en: 'How a topic changes' },
@@ -78,6 +82,7 @@ export const steps = {
     next: '/opini/'
   },
   opini: {
+    key: 'opini',
     num: '05', slug: '/opini/', sceneMode: 'opini',
     title: { id: 'Penggiringan Opini', en: 'Opinion Steering' },
     subtitle: { id: 'Gelombang yang dibuat, bukan suara yang jujur', en: 'A manufactured wave, not an honest voice' },
@@ -97,6 +102,7 @@ export const steps = {
     next: '/rakyat/'
   },
   rakyat: {
+    key: 'rakyat',
     num: '06', slug: '/rakyat/', sceneMode: 'rakyat',
     title: { id: 'Suara Rakyat', en: 'People’s Voice' },
     subtitle: { id: 'Literasi sebagai perlindungan', en: 'Literacy as protection' },
@@ -114,8 +120,27 @@ export const steps = {
       { k: { id: 'Motif', en: 'Motif' }, v: '3 JARI' },
       { k: { id: 'Data pribadi', en: 'Personal data' }, v: '0' }
     ],
+    next: '/arsip/'
+  },
+  arsip: {
+    key: 'arsip', num: '07', slug: '/arsip/', sceneMode: 'arsip',
+    title: { id: 'Arsip Berkas', en: 'Case Archive' },
+    subtitle: { id: 'Dokumen fiktif yang tampak seperti berkas nyata', en: 'Fictional documents that look like real case files' },
+    narrative: {
+      id: 'Arsip ini merangkum seluruh simulasi dalam bentuk berkas. Nomor berkas, waktu, dan perangkat semuanya rekaan. Formatnya sengaja dibuat menyerupai sistem administrasi agar kita melihat bagaimana data bisa terasa meyakinkan meski tidak benar. Ini pelajaran penting: penampilan rapi bukan bukti kebenaran.',
+      en: 'This archive summarizes the whole simulation as case files. File numbers, times, and devices are invented. The format deliberately resembles an administrative system so we can see how data can feel convincing even when it is not true. That is the lesson: a tidy appearance is not proof.'
+    },
+    points: [
+      { id: 'Nomor berkas tidak membuktikan keaslian.', en: 'A file number does not prove authenticity.' },
+      { id: 'Confidence rendah tetap bisa tampil meyakinkan.', en: 'Low confidence can still look convincing.' },
+      { id: 'Selalu cek sumber dan konteks.', en: 'Always check source and context.' }
+    ],
+    tiles: [
+      { k: { id: 'Berkas', en: 'Files' }, v: '18' },
+      { k: { id: 'Data asli', en: 'Real data' }, v: '0' }
+    ],
     next: '/'
   }
 };
 
-export const order = ['peta', 'perangkat', 'jejak', 'pengalihan', 'opini', 'rakyat'];
+export const order = ['peta', 'perangkat', 'jejak', 'pengalihan', 'opini', 'rakyat', 'arsip'];

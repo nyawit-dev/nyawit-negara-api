@@ -3,6 +3,7 @@
   import { lang, pick, ui } from '$lib/i18n.js';
   import Nav from '$lib/components/Nav.svelte';
   import Scene3D from '$lib/components/Scene3D.svelte';
+  import DossierPanel from '$lib/components/DossierPanel.svelte';
 
   let { step, sceneMode } = $props();
   const sceneLabel = () => `${pick(ui.scene, $lang)}: ${pick(step.title, $lang)}`;
@@ -41,6 +42,8 @@
       {/each}
     </ul>
   </section>
+
+  <DossierPanel stepKey={step.key ?? 'peta'} />
 
   {#each step.tiles as tile}
     <section class="tile fact-tile">
