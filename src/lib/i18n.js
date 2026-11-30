@@ -49,5 +49,6 @@ export const ui = {
   threat: { id: 'TINGKAT ANCAMAN', en: 'THREAT LEVEL' },
   trace: { id: 'jejak simulasi', en: 'simulation trace' },
   signal: { id: 'SINYAL', en: 'SIGNAL' },
-  online: { id: 'AKTIF', en: 'ACTIVE' }
+  refs: { id: 'Referensi Aset 3D', en: '3D Asset References' },
+  refsDesc: { id: 'Daftar referensi untuk asset 3D dan gambar yang digunakan di situs.', en: 'List of references for 3D models and images used on the site.' }
 };
