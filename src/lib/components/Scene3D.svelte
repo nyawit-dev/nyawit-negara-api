@@ -20,16 +20,17 @@
         if (disposed || !host) return;
 
         const C = {
-          bg: 0x07090b, panel: 0x0d1114, red: 0xff2d3f, amber: 0xffb000,
+          bg: 0x090c10, panel: 0x0d1114, red: 0xff2d3f, amber: 0xffb000,
           green: 0x39ff88, line: 0x2a3036, grey: 0x7b858e, white: 0xe8eef2
         };
 
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(C.bg);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
         scene.fog = new THREE.Fog(C.bg, 12, 28);
 
-        const camera = new THREE.PerspectiveCamera(42, host.clientWidth / host.clientHeight, 0.1, 100);
-        const home = new THREE.Vector3(0, 3.6, 11);
+        const camera = new THREE.PerspectiveCamera(46, host.clientWidth / host.clientHeight, 0.1, 100);
+        const home = new THREE.Vector3(0, 3.0, 8.4);
         camera.position.copy(home);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
@@ -41,20 +42,21 @@
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.enablePan = false;
-        controls.minDistance = 5;
+        controls.minDistance = 3.5;
         controls.maxDistance = 18;
         controls.target.set(0, 0.5, 0);
         resetView = () => { camera.position.copy(home); controls.target.set(0,0.5,0); controls.update(); };
 
-        scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-        const key = new THREE.DirectionalLight(0xffffff, 1.0);
+        scene.add(new THREE.AmbientLight(0xffffff, 1.25));
+        const key = new THREE.DirectionalLight(0xffffff, 1.35);
         key.position.set(5,8,6);
         scene.add(key);
-        const rim = new THREE.PointLight(C.red, 2.6, 16);
+        const rim = new THREE.PointLight(C.red, 4.2, 18);
         rim.position.set(-4,3,-3);
         scene.add(rim);
 
         const root = new THREE.Group();
+        root.scale.setScalar(1.14);
         scene.add(root);
         const geoms = [];
         const mats = [];
@@ -66,11 +68,11 @@
           const m = new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: intensity, roughness: 0.62, metalness: 0.18 });
           mats.push(m); return m;
         };
-        const redMat = solid(C.red, C.red, 0.38);
-        const darkMat = solid(C.panel, 0x000000, 0);
-        const greyMat = solid(C.line, 0x000000, 0);
-        const greenMat = solid(C.green, C.green, 0.3);
-        const amberMat = solid(C.amber, C.amber, 0.28);
+        const redMat = solid(C.red, C.red, 0.72);
+        const darkMat = solid(0x1b2329, 0x000000, 0);
+        const greyMat = solid(0x4a525a, 0x000000, 0);
+        const greenMat = solid(C.green, C.green, 0.62);
+        const amberMat = solid(C.amber, C.amber, 0.6);
 
         function addMesh(geometry, material, x=0, y=0, z=0, wire=true) {
           geoms.push(geometry);
@@ -80,7 +82,7 @@
           if (wire) {
             const eg = new THREE.EdgesGeometry(geometry, 24);
             geoms.push(eg);
-            const lm = new THREE.LineBasicMaterial({ color: C.red, transparent: true, opacity: 0.48 });
+            const lm = new THREE.LineBasicMaterial({ color: C.red, transparent: true, opacity: 0.82 });
             mats.push(lm);
             const line = new THREE.LineSegments(eg, lm);
             line.position.copy(m.position);
@@ -113,7 +115,7 @@
           root.add(new THREE.Line(g, lm));
           const list = [];
           for (let i=0;i<packets;i++) {
-            const pg = new THREE.BoxGeometry(0.09,0.09,0.18);
+            const pg = new THREE.BoxGeometry(0.14,0.14,0.24);
             geoms.push(pg);
             const pm = new THREE.MeshBasicMaterial({ color });
             mats.push(pm);
@@ -124,10 +126,32 @@
           beams.push({ curve, list, speed: 0.12 + Math.random()*0.08 });
         }
 
+        const textures = [];
+        function addGlow(x, y, z, color = C.red, size = 3.2) {
+          const c = document.createElement('canvas');
+          c.width = c.height = 128;
+          const ctx = c.getContext('2d');
+          const g = ctx.createRadialGradient(64,64,4,64,64,64);
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.2, '#ff6b78');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0,0,128,128);
+          const tex = new THREE.CanvasTexture(c);
+          textures.push(tex);
+          const sm = new THREE.SpriteMaterial({ map: tex, color, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+          mats.push(sm);
+          const sprite = new THREE.Sprite(sm);
+          sprite.position.set(x,y,z);
+          sprite.scale.set(size,size,1);
+          root.add(sprite);
+        }
+
         function addTower(x=0, z=0, scale=1) {
           addMesh(new THREE.CylinderGeometry(0.22*scale,0.46*scale,1.8*scale,8), darkMat, x,0.9*scale,z);
           addMesh(new THREE.CylinderGeometry(0.12*scale,0.24*scale,0.7*scale,8), redMat, x,2.05*scale,z);
-          const l = addMesh(new THREE.SphereGeometry(0.13*scale,16,16), greenMat, x,2.5*scale,z, false);
+          const l = addMesh(new THREE.SphereGeometry(0.15*scale,16,16), greenMat, x,2.5*scale,z, false);
+          addGlow(x, 2.5*scale, z, C.red, 2.8*scale);
           pulses.push(l);
           return l;
         }
@@ -287,6 +311,7 @@
           controls.dispose();
           geoms.forEach(g=>g.dispose());
           mats.forEach(m=>m.dispose());
+          textures.forEach(t=>t.dispose());
           renderer.dispose();
           if(renderer.domElement.parentNode===host) host.removeChild(renderer.domElement);
         };
