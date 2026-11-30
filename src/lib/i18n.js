@@ -30,5 +30,16 @@ export const ui = {
   status: { id: 'STATUS', en: 'STATUS' },
   simulated: { id: 'SIMULATED', en: 'SIMULATED' },
   fictionalDataset: { id: 'DATASET FIKTIF', en: 'FICTIONAL DATASET' },
-  scanning: { id: 'MEMINDAI', en: 'SCANNING' }
+  scanning: { id: 'MEMINDAI', en: 'SCANNING' },
+  topic: { id: 'TOPIK', en: 'TOPIC' },
+  part: { id: 'BAGIAN', en: 'PART' },
+  tools: { id: 'ALAT DAN CARA KERJA', en: 'TOOLS AND HOW THEY WORK' },
+  how: { id: 'CARA KERJA', en: 'HOW IT WORKS' },
+  impact: { id: 'DAMPAK', en: 'IMPACT' },
+  respond: { id: 'CARA MENGATASI', en: 'HOW TO RESPOND' },
+  previous: { id: 'Sebelumnya', en: 'Previous' },
+  nextStep: { id: 'Berikutnya', en: 'Next' },
+  conceptual: { id: 'KONSEP, BUKAN PANDUAN', en: 'CONCEPT, NOT A GUIDE' },
+  chooseTopic: { id: 'Pilih topik simulasi', en: 'Choose a simulation topic' },
+  start: { id: 'Mulai dari bagian pertama', en: 'Start at the first part' }
 };

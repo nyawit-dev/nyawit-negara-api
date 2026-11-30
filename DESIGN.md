@@ -17,3 +17,7 @@ Bahasa default Indonesia. English tersedia lewat toggle. Semua data fiktif dan d
 ## Pembaruan realisme
 
 Tampilan diperkuat dengan panel berkas, ID kasus, cap klasifikasi, jam UTC, garis pindai, dan tabel rekaman yang menyerupai sistem administrasi. Semua masih diberi label fiktif dan memakai data sintetis. Realisme dipakai sebagai media literasi, bukan untuk menyesatkan.
+
+## Struktur baru
+
+Alur dipecah per topik dan per bagian. Setiap topik punya lima halaman: menandai target, alat dan cara kerja, animasi, dampak, dan cara mengatasinya. Topik: penyadapan, pengalihan isu, penggiringan opini, gerakan buzzer, dan shadow ban. Semua penjelasan alat bersifat konseptual dan bukan panduan operasional.

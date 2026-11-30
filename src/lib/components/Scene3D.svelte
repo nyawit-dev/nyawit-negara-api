@@ -90,7 +90,32 @@
           arcs.push({ curve, p, phase: Math.random(), speed: 0.16 + Math.random() * 0.12 });
         }
 
-        if (mode === 'arsip') {
+        if (mode === 'target') {
+          for (let i=0;i<4;i++) mesh(new THREE.TorusGeometry(0.8+i*0.65,0.025,8,64), i%2?red:ink, 0,0.5,0).rotation.x = Math.PI/2;
+          mesh(new THREE.BoxGeometry(0.6,0.9,0.3), ink, 0,0.5,0);
+          addArc(new THREE.Vector3(-3.5,0.1,-2.5), new THREE.Vector3(0,0.9,0), red, 0.7);
+          addArc(new THREE.Vector3(3.5,0.1,-2.5), new THREE.Vector3(0,0.9,0), red, 0.7);
+        } else if (mode === 'tools') {
+          const boxes = [[-2.2,0], [0,0], [2.2,0]];
+          boxes.forEach(([x,z],i)=>{ mesh(new THREE.BoxGeometry(1.1,0.8,0.8), i===1?red:ink, x,0.45,z); if(i<2) addArc(new THREE.Vector3(x+0.55,0.45,0), new THREE.Vector3(boxes[i+1][0]-0.55,0.45,0), red,0.5); });
+          mesh(new THREE.CylinderGeometry(0.12,0.25,1.3,8), darkRed, 0,1.5,0);
+        } else if (mode === 'tap' || mode === 'animasi') {
+          for (let i=0;i<6;i++) {
+            const a=(i/6)*Math.PI*2;
+            const x=Math.cos(a)*3, z=Math.sin(a)*2.2;
+            mesh(new THREE.BoxGeometry(0.45,0.65,0.25), i%2?red:ink, x,0.35,z);
+            addArc(new THREE.Vector3(x,0.5,z), new THREE.Vector3(0,1.5,0), red,0.9);
+          }
+          mesh(new THREE.CylinderGeometry(0.28,0.48,1.5,8), ink, 0,0.65,0);
+          mesh(new THREE.SphereGeometry(0.2,16,16), red, 0,1.5,0);
+        } else if (mode === 'impact') {
+          for (let i=0;i<5;i++) mesh(new THREE.TorusGeometry(0.6+i*0.55,0.03,8,64), i%2?red:ink, 0,0.25,0).rotation.x = Math.PI/2;
+          for (let i=0;i<5;i++) mesh(new THREE.BoxGeometry(0.5,0.5,0.5), red, -2+i,0.4,-2);
+        } else if (mode === 'shield') {
+          mesh(new THREE.CylinderGeometry(1.7,1.7,0.18,6), ink, 0,0.6,0);
+          mesh(new THREE.CylinderGeometry(1.3,1.3,0.2,6), red, 0,0.62,0.02);
+          mesh(new THREE.TorusGeometry(2.1,0.025,8,64), red, 0,0.1,0).rotation.x = Math.PI/2;
+        } else if (mode === 'arsip') {
           for (let i=0;i<6;i++) {
             const x = -3 + (i % 3) * 3;
             const z = -1.6 + Math.floor(i / 3) * 3;

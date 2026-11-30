@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { topics, topicOrder } from '../src/lib/data/flows.js';
 
 const build = 'build';
-const required = ['index.html','perangkat/index.html','jejak/index.html','pengalihan/index.html','opini/index.html','rakyat/index.html','arsip/index.html'];
+const required = ['index.html'];
+for (const key of topicOrder) for (const s of topics[key].steps) required.push(`${key}/${s.slug}/index.html`);
 let ok = true;
 for (const p of required) {
   if (!fs.existsSync(path.join(build,p))) { console.error('MISSING',p); ok=false; }
